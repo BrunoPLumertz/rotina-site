@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rotina · tarefas da casa</title>
+<meta name="description" content="Divida as tarefas da casa com quem mora com você, com sorteio e acordos.">
+<link rel="icon" href="icon-192.png">
+<style>
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#1a1b24;background:#fbf8ff;margin:0;line-height:1.6}
+main{max-width:640px;margin:0 auto;padding:40px 20px 64px}
+.mark{display:inline-block;width:28px;height:28px;border-radius:50% 50% 50% 5px;background:#ff786b;vertical-align:-6px;margin-right:10px}
+h1{font-size:30px;line-height:1.2;margin:40px 0 8px}p{color:#3d3f4a}
+.box{background:#fff;border-radius:12px;padding:16px 18px;box-shadow:0 1px 3px rgba(26,27,36,.06);margin-top:24px}
+.ok{background:#e3f8ee;color:#005138}
+a{color:#a8372f}footer{margin-top:48px;font-size:14px;color:#6b6d78}
+</style>
+</head>
+<body><main>
+<p style="font-size:20px;font-weight:700"><span class="mark"></span>Rotina</p>
+<h1>Uma casa organizada funciona melhor quando todo mundo participa.</h1>
+<p>Divida as tarefas da casa com quem mora com você: sorteio, acordos, agenda, lista de compras, manutenção e histórico, no celular de cada morador.</p>
+<div class="box ok" id="confirmado" hidden><b>Conta confirmada.</b> Agora abra o app Rotina no celular e entre com seu e-mail e senha.</div>
+<div class="box"><b>Já tem o app?</b> Abra o Rotina no celular e entre com sua conta. Para chamar quem mora com você, vá em Configurações → Convidar e mande o código da casa.</div>
+<footer><a href="privacidade.html">Política de privacidade</a> · <a href="privacidade.html#excluir">Excluir minha conta</a> · <a href="mailto:contato@truzav.com.br">contato@truzav.com.br</a></footer>
+</main>
+<script>
+// link de confirmação do cadastro chega aqui com #access_token=...&type=signup
+if (/type=(signup|email|invite)/.test(location.hash)) { document.getElementById('confirmado').hidden = false; history.replaceState(null, '', location.pathname) }
+</script>
+</body>
+</html>
