@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Criar nova senha · Rotina</title>
+<link rel="icon" href="icon-192.png">
+<style>
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#1a1b24;background:#fbf8ff;margin:0;line-height:1.6}
+main{max-width:420px;margin:0 auto;padding:40px 20px 64px}
+.mark{display:inline-block;width:26px;height:26px;border-radius:50% 50% 50% 5px;background:#ff786b;vertical-align:-6px;margin-right:10px}
+h1{font-size:26px;margin:32px 0 6px}p{color:#3d3f4a;margin:0 0 16px}
+label{display:block;font-size:13px;font-weight:600;color:#57413f;margin:16px 0 6px}
+input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:12px 14px;border:1px solid #e2e1ee;border-radius:12px;background:#fff}
+input:focus{outline:2px solid #ff786b;border-color:transparent}
+button{width:100%;margin-top:20px;font:inherit;font-weight:700;font-size:15px;padding:13px;border:0;border-radius:12px;background:#ff786b;color:#fff;cursor:pointer}
+button:disabled{opacity:.6}
+.msg{margin-top:16px;padding:12px 14px;border-radius:12px;font-size:14px}.ok{background:#e3f8ee;color:#005138}.err{background:#ffe8e5;color:#87201b}
+</style>
+</head>
+<body><main>
+<p style="font-size:19px;font-weight:700;color:#1a1b24"><span class="mark"></span>Rotina</p>
+<h1>Criar nova senha</h1>
+<p id="intro">Digite a nova senha da sua conta.</p>
+<form id="f" hidden>
+  <label for="p1">Nova senha</label><input id="p1" type="password" autocomplete="new-password" minlength="6" required placeholder="Mínimo 6 caracteres">
+  <label for="p2">Repita a nova senha</label><input id="p2" type="password" autocomplete="new-password" minlength="6" required>
+  <button id="b" type="submit">Salvar nova senha</button>
+</form>
+<div id="m" class="msg" hidden></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+const sb = supabase.createClient('https://axrxxzhdxxywfvgkdqze.supabase.co',
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF4cnh4emhkeHh5d2Z2Z2tkcXplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MjUzNjUsImV4cCI6MjExMTQwMTM2NX0.QW14q8qTp3Fj_-zfQR4aI9KkiYHsQf_-XziluuilPGQ',
+  { auth: { persistSession: false, detectSessionInUrl: true } });
+const f = document.getElementById('f'), m = document.getElementById('m');
+const show = (t, ok) => { m.hidden = false; m.className = 'msg ' + (ok ? 'ok' : 'err'); m.textContent = t };
+let ready = false;
+sb.auth.onAuthStateChange((ev, s) => { if (s && !ready) { ready = true; f.hidden = false } });
+setTimeout(async () => {
+  const { data } = await sb.auth.getSession();
+  if (data.session) { ready = true; f.hidden = false }
+  else if (!ready) { document.getElementById('intro').hidden = true; show('Este link expirou ou já foi usado. No app, toque em "Esqueci a senha" para receber um novo.', false) }
+}, 1200);
+f.addEventListener('submit', async e => {
+  e.preventDefault();
+  const p1 = document.getElementById('p1').value, p2 = document.getElementById('p2').value;
+  if (p1.length < 6) return show('A senha precisa ter pelo menos 6 caracteres.', false);
+  if (p1 !== p2) return show('As duas senhas não são iguais.', false);
+  document.getElementById('b').disabled = true;
+  const { error } = await sb.auth.updateUser({ password: p1 });
+  if (error) { document.getElementById('b').disabled = false; return show('Não deu certo: ' + error.message, false) }
+  f.hidden = true; show('Senha alterada. Agora abra o app Rotina e entre com a nova senha.', true);
+  await sb.auth.signOut();
+});
+</script>
+</body>
+</html>
